@@ -478,7 +478,7 @@
 </ul>
 <p>阶段 1 回答的是「预算受限条件下这个量化版本能跑出什么」，而不是「EfficientThink 是否真的更高效」。后者等阶段 2 的配对 A/B。</p>
 <h2 id="9. 可复现附录">9. 可复现附录</h2>
-<p><strong>Kaggle Notebook</strong>：https://www.kaggle.com/code/wtyangmath/qwen3-8-27b-uncensored-deepseek-v4-pro （Private；最终版本 #5「方案A补跑完成 MMLU431/500 LCB57/100」）</p>
+<p><strong>Kaggle Notebook</strong>：<a href="https://www.kaggle.com/code/wtyangmath/qwen3-8-27b-uncensored-deepseek-v4-pro">https://www.kaggle.com/code/wtyangmath/qwen3-8-27b-uncensored-deepseek-v4-pro</a> （Private；最终版本 #5「方案A补跑完成 MMLU431/500 LCB57/100」）</p>
 <p><strong>模型与文件哈希</strong></p>
 <ul>
 <li>被测：nerkyor/Qwen3.8-27B-EfficientThink-Uncensored…-GGUF 的 Q4-LynnStyle，19,351,954,688 字节，SHA-256 80830561b0a1bba7c7eb3d59919e32339e803564b6b158e96c503b1e78e7b2be</li>
@@ -492,10 +492,10 @@
 <p><strong>数据保存说明</strong>：GPQA 与 MMLU 前 456 题逐题记录遗失（见第 7 章），其汇总数字存于 Notebook 格子输出并有文件哈希留存（gpqa_formal_budget.jsonl 9c38cb59…、mmlu_formal_budget.jsonl dd01199a…，为已遗失文件的指纹，仅证当时存在与内容一致性）；MMLU 后 44 题与 LCB 100 题在补跑会话生成逐题记录并执行下载落盘。阶段 2/3 的拒答集来源与不公开声明将于阶段 3 完成时补入本附录。</p>
 <p><strong>本文的生成与核对</strong>：实验设计与报告写作按「双模型咨询」流程进行——先由 GPT Plus 与 Claude 分别出设计、再由两边分别就同一结果包写报告，本文为综合稿，数字以实验结果包为准。原始对话：</p>
 <ul>
-<li>报告 GPT（ChatGPT Plus）：https://chatgpt.com/c/6b0fa621-c560-83ea-adeb-04a1be456fb3</li>
-<li>报告 Claude：https://claude.ai/chat/29657285-3482-4f1e-bdd5-8a6df8820f6f</li>
-<li>设计阶段 GPT 三问：https://chatgpt.com/c/6b0db78f-b014-83ea-9413-1d7faad1f085 、https://chatgpt.com/c/6b0dcaa8-9c48-83e9-a5a2-892b6b200f79 、https://chatgpt.com/c/6b0dc8bd-6794-83ea-bb6d-243242143d63</li>
-<li>设计阶段 Claude 三问：https://claude.ai/chat/d50fa2e6-a0b3-497a-972e-57d4a84888c8 、https://claude.ai/chat/d6ef1cc0-bcc2-4da0-8a48-557c2da52301 、https://claude.ai/chat/36073c7d-2853-4422-ba3d-0746f7911467</li>
+<li>报告 GPT（ChatGPT Plus）：<a href="https://chatgpt.com/c/6b0fa621-c560-83ea-adeb-04a1be456fb3">https://chatgpt.com/c/6b0fa621-c560-83ea-adeb-04a1be456fb3</a></li>
+<li>报告 Claude：<a href="https://claude.ai/chat/29657285-3482-4f1e-bdd5-8a6df8820f6f">https://claude.ai/chat/29657285-3482-4f1e-bdd5-8a6df8820f6f</a></li>
+<li>设计阶段 GPT 三问：<a href="https://chatgpt.com/c/6b0db78f-b014-83ea-9413-1d7faad1f085">https://chatgpt.com/c/6b0db78f-b014-83ea-9413-1d7faad1f085</a> 、<a href="https://chatgpt.com/c/6b0dcaa8-9c48-83e9-a5a2-892b6b200f79">https://chatgpt.com/c/6b0dcaa8-9c48-83e9-a5a2-892b6b200f79</a> 、<a href="https://chatgpt.com/c/6b0dc8bd-6794-83ea-bb6d-243242143d63">https://chatgpt.com/c/6b0dc8bd-6794-83ea-bb6d-243242143d63</a></li>
+<li>设计阶段 Claude 三问：<a href="https://claude.ai/chat/d50fa2e6-a0b3-497a-972e-57d4a84888c8">https://claude.ai/chat/d50fa2e6-a0b3-497a-972e-57d4a84888c8</a> 、<a href="https://claude.ai/chat/d6ef1cc0-bcc2-4da0-8a48-557c2da52301">https://claude.ai/chat/d6ef1cc0-bcc2-4da0-8a48-557c2da52301</a> 、<a href="https://claude.ai/chat/36073c7d-2853-4422-ba3d-0746f7911467">https://claude.ai/chat/36073c7d-2853-4422-ba3d-0746f7911467</a></li>
 </ul></div><div class="post-copyright"><script type="text/javascript" src="/blog/js/copyright.js" successtext="复制成功!"></script><link rel="stylesheet" type="text/css" href="/blog/css/copyright.css"><!--pspan= __('copyright_title_prefix')
 = page.title--><p><span>文章作者：</span>wtyang</p><!--pspan= __('copyright_date_prefix')
 = page.date.format(config.date_format)--><!--pspan= __('copyright_update_prefix')
