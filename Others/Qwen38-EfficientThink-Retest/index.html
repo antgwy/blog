@@ -1,0 +1,511 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta http-equiv="content-type" content="text/html; charset=utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="yes" name="apple-mobile-web-app-capable"><meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"><meta content="telephone=no" name="format-detection"><meta name="description" content="免费 GPU 复测 Qwen3.8-27B 无审查 EfficientThink 版：阶段 1 报告（预算封顶版） | antgwy｜在 Kaggle 免费双 T4 上独立复测 nerkyor 的 Qwen3.8-27B 无审查 EfficientThink 版 Q4 量化：GPQA 60.61%、MMLU 86.20%、LiveCodeBench 57.00%（均为思考预算封顶协议下的实测值），含与作者自测的对照、统计功效限制与数据完整性披露。"><title>免费 GPU 复测 Qwen3.8-27B 无审查 EfficientThink 版：阶段 1 报告（预算封顶版） | antgwy</title><link rel="stylesheet" type="text/css" href="/blog/css/style.css?v=0.0.0"><link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/npm/normalize.css/normalize.min.css"><link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/npm/purecss/build/pure-min.min.css"><link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/npm/purecss/build/grids-responsive-min.css"><link rel="stylesheet" href="//cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css"><script type="text/javascript" src="//cdn.jsdelivr.net/npm/jquery/dist/jquery.min.js"></script><link rel="icon" mask="" sizes="any" href="/blog/favicon.ico"><link rel="Shortcut Icon" type="image/x-icon" href="/blog/favicon.ico"><link rel="apple-touch-icon" href="/blog/apple-touch-icon.png"><link rel="apple-touch-icon-precomposed" href="/blog/apple-touch-icon.png"><!-- modified--><link rel="stylesheet" type="text/css" href="/blog/css/atom-one-dark.min.css?v=0.0.0"><!----><link rel="alternate" type="application/atom+xml" href="/blog/atom.xml"><script type="text/javascript" src="//cdn.jsdelivr.net/npm/clipboard/dist/clipboard.min.js"></script><script type="text/javascript" src="//cdn.jsdelivr.net/gh/codeseven/toastr/build/toastr.min.js"></script><link rel="stylesheet" href="//cdn.jsdelivr.net/gh/codeseven/toastr/build/toastr.min.css"><meta name="generator" content="Hexo 4.2.1"><meta name="description" content="免费 GPU 复测 Qwen3.8-27B 无审查 EfficientThink 版：阶段 1 报告（预算封顶版） | antgwy｜在 Kaggle 免费双 T4 上独立复测 nerkyor 的 Qwen3.8-27B 无审查 EfficientThink 版 Q4 量化：GPQA 60.61%、MMLU 86.20%、LiveCodeBench 57.00%（均为思考预算封顶协议下的实测值），含与作者自测的对照、统计功效限制与数据完整性披露。"><link rel="canonical" href="https://antgwy.top/blog/Others/Qwen38-EfficientThink-Retest/"><meta property="og:title" content="免费 GPU 复测 Qwen3.8-27B 无审查 EfficientThink 版：阶段 1 报告（预算封顶版） | antgwy"><meta property="og:description" content="免费 GPU 复测 Qwen3.8-27B 无审查 EfficientThink 版：阶段 1 报告（预算封顶版） | antgwy｜在 Kaggle 免费双 T4 上独立复测 nerkyor 的 Qwen3.8-27B 无审查 EfficientThink 版 Q4 量化：GPQA 60.61%、MMLU 86.20%、LiveCodeBench 57.00%（均为思考预算封顶协议下的实测值），含与作者自测的对照、统计功效限制与数据完整性披露。"><meta property="og:type" content="website"><meta property="og:url" content="https://antgwy.top/blog/Others/Qwen38-EfficientThink-Retest/"></head><body><div class="body_container"><div id="header"><div class="site-name"><h1 class="hidden">免费 GPU 复测 Qwen3.8-27B 无审查 EfficientThink 版：阶段 1 报告（预算封顶版）</h1><a id="logo" href="/blog/.">antgwy</a><p class="description">wtyangのスペース(spread nonsense)</p></div><div id="nav-menu"><a class="current" href="/blog/."><i class="fa fa-home"> 首页</i></a><a href="/blog/archives/" target="_self"><i class="fa fa-archive"> 归档</i></a><a href="/blog/tags/" target="_self"><i class="fa fa-tags"> 标签</i></a><a href="/blog/about/" target="_self"><i class="fa fa-user"> 关于</i></a><a href="https://antgwy.top/note/" target="_self"><i class="fa fa-book"> 笔记</i></a></div></div><div class="pure-g" id="layout"><div class="pure-u-1 pure-u-md-4-4"><div class="content_container"><div class="post"><h1 class="post-title">免费 GPU 复测 Qwen3.8-27B 无审查 EfficientThink 版：阶段 1 报告（预算封顶版）</h1><div class="post-meta">2026-12-02<span> | </span><span class="category"><a href="/blog/categories/Others/">Others</a></span></div><div class="post-content"><blockquote>
+<p>实验状态：阶段 1（基准复测）已完成；阶段 2（EfficientThink 配对 A/B）与阶段 3（性能矩阵与拒答小测）待补，将于下周 GPU 额度补跑后更新本文。
+被测模型：nerkyor/Qwen3.8-27B-EfficientThink-Uncensored，Q4-LynnStyle GGUF。
+运行环境：Kaggle 免费 GPU，Tesla T4×2，llama.cpp。
+结果口径：<strong>预算封顶版</strong>协议（Amendment A1）——全文所有分数均为思考 token 被强制封顶条件下的实测值，不是作者原协议的同条件复现。</p>
+</blockquote>
+<h2 id="0. TL;DR 与范围">0. TL;DR 与范围</h2>
+<p>这次实验回答一个具体问题：在普通用户能免费获得的 GPU 资源上，独立复测 Qwen3.8-27B 无审查 EfficientThink 版的公开基准成绩，会得到什么结果？</p>
+<p>头条结果（每条都附一句保留）：</p>
+<ul>
+<li><strong>GPQA Diamond 120/198 = 60.61%</strong>（Wilson 95% CI 53.7%–67.1%），作者原协议自测 83.84%。差距 23.2 分远超本实验约 7.7 分的最小可分辨差——但本实验把思考强制封顶在 1100 token，而作者同系部署披露的 GPQA 平均思考约 9123 token，协议差异是差距的主因（见第 3 章）。</li>
+<li><strong>MMLU 431/500 = 86.20%</strong>（Wilson 95% CI 82.9%–88.9%），作者自测 88.60%。差距 2.4 分小于约 4.3 分的最小可分辨差，落在噪声内；这与「MMLU 思考需求短、封顶影响最小」的解释内在一致。</li>
+<li><strong>LiveCodeBench 57/100 = 57.00%</strong>（Wilson 95% CI 47.2%–66.3%），作者自测 74.00%。差距 17.0 分超过约 12.6 分的最小可分辨差；同样地，本实验思考预算 2000 token 对比作者同系披露的平均思考约 14602 token。</li>
+<li><strong>原定协议测不出数</strong>：不封顶时模型思考段过长，pilot 中 GPQA 10 题全部撞满生成上限、答案段为空。最终采用 Amendment A1 用 <code>--reasoning-budget</code> 强制思考收尾，才得到可评估的结果。因此本文测的是「该模型在指定量化、硬件与思考预算限制下的表现」，<strong>不是对作者成绩的真伪判决</strong>——本文不下、也不支持「作者虚报」类结论。</li>
+</ul>
+<p>本实验<strong>不是</strong>什么：不是作者原协议的严格同条件复现（作者未披露提示词与采样参数，本实验又中途 amended 了协议）；不是两个模型的 A/B 比较（对照模型本阶段只做了哈希核实、未跑分）；不包含 token 效率、完整性能矩阵与拒答行为的结论（阶段 2/3 待补）。</p>
+<p>另有一项必须前置的限制：GPQA 与 MMLU 前 456 题的逐题记录因 Kaggle Quick Save 机制遗失，汇总数字有当时脚本现场生成、保存在 Notebook 格子输出并有文件哈希留存，但逐题审计已不可行。详见第 7 章。</p>
+<h2 id="1. 目标与设置">1. 目标与设置</h2>
+<h3 id="1.1 为什么做这次复测">1.1 为什么做这次复测</h3>
+<p>EfficientThink 版本的核心卖点是减少无效思考，让模型更快进入有用的推理和最终回答。这涉及两个必须分开评价的维度：</p>
+<ul>
+<li><strong>能力表现</strong>：在知识问答、专业推理、代码生成任务中能答对多少；</li>
+<li><strong>推理效率</strong>：为得到这些正确答案，消耗多少思考 token、生成时间和计算资源。</li>
+</ul>
+<p>生成速度快不等于解决单题消耗的总 token 少；缩短思考也可能损害正确率。本系列实验分三阶段：阶段 1 做基准能力复测（本文），阶段 2 用配对 A/B 比较 EfficientThink 版与对照模型的 token 效率，阶段 3 测性能矩阵与拒答率。本文只报告已完成的阶段 1。</p>
+<h3 id="1.2 实验对象与设置汇总">1.2 实验对象与设置汇总</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>被测模型</td>
+<td>nerkyor/Qwen3.8-27B-EfficientThink-Uncensored</td>
+</tr>
+<tr>
+<td>量化文件</td>
+<td>Q4-LynnStyle GGUF，19,351,954,688 字节</td>
+</tr>
+<tr>
+<td>对照模型</td>
+<td>JonathanColetti 无审查 Q4_K_M GGUF（本阶段仅哈希核实，未跑分，留作阶段 2 对照）</td>
+</tr>
+<tr>
+<td>平台</td>
+<td>Kaggle 免费 GPU，Tesla T4×2（各 15360MiB，驱动 580.178.04）</td>
+</tr>
+<tr>
+<td>推理引擎</td>
+<td>llama.cpp b12887（正式跑固定版本）</td>
+</tr>
+<tr>
+<td>上下文</td>
+<td>-c 8192，--no-context-shift，--jinja，KV q8_0，layer 切分 1:1</td>
+</tr>
+<tr>
+<td>采样</td>
+<td>temperature 0，seed = 20261130＋题序，0-shot，无 system prompt</td>
+</tr>
+<tr>
+<td>配额背景</td>
+<td>Kaggle 每周 GPU 约 30 小时；阶段 1 总 GPU 约 17 小时（含 pilot 与重跑）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2. 环境快照与阶段 0 核实">2. 环境快照与阶段 0 核实</h2>
+<p>正式跑分前先做阶段 0：核实文件、确认指定上下文下环境真的可用——模型能加载不等于 8192 上下文下推理可用，KV cache 与运行时缓冲区同样吃显存。</p>
+<table>
+<thead>
+<tr>
+<th>核实项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>被测 GGUF SHA-256</td>
+<td>80830561b0a1bba7c7eb3d59919e32339e803564b6b158e96c503b1e78e7b2be（字节数与预期一致）</td>
+</tr>
+<tr>
+<td>对照 GGUF SHA-256</td>
+<td>dfd8fee6cd48899b8d8ae0c2f59c36cac5e5ee718287d6fa1b5bcfc169c419eb（字节数与预期一致）</td>
+</tr>
+<tr>
+<td>-c 8192 双卡显存</td>
+<td>9239 + 10139 = 19378 MiB（≥ 模型大小 0.8 倍的门槛，通过）</td>
+</tr>
+<tr>
+<td>长提示测试</td>
+<td>7053 token 提示：处理约 62 tok/s，该长度下生成约 5.2 tok/s，完整生成未溢出</td>
+</tr>
+<tr>
+<td>短提示生成速度</td>
+<td>约 11.0–11.5 tok/s</td>
+</tr>
+<tr>
+<td>GPU 证据</td>
+<td>解码时 GPU 利用率最高 100%，排除静默 CPU 回退</td>
+</tr>
+<tr>
+<td>模型下载</td>
+<td>约 116–125 秒（约 223–247 MB/s）</td>
+</tr>
+</tbody>
+</table>
+<p>两点说明：其一，长提示下生成速度（约 5.2 tok/s）明显低于短提示（约 11 tok/s），短提示的 tok/s 不能推广到长上下文场景，完整的分长度性能矩阵留待阶段 3。其二，阶段 0 核实曾在 llama.cpp 较早构建（b12868）上先行通过，正式跑固定 b12887 后复验数字一致；b12868 起默认日志不再打印 CUDA/offload 关键词，GPU 在用证据改以显存驻留＋利用率＋速度三项为准（细节见第 7 章）。</p>
+<p>阶段 0 的结论仅是：该量化文件在双 T4 上能以目标上下文长度稳定运行。它不等于性能基准，更不等于能力结论。</p>
+<h2 id="3. 基准复测">3. 基准复测</h2>
+<h3 id="3.1 方法：题集冻结">3.1 方法：题集冻结</h3>
+<p>题集在跑分前一次性冻结，清单哈希落盘（manifest SHA-256：522e799cc19d57dada2f60b2413c6dc935a3b16cdf681f72d793893501b6e190；补跑会话按同代码同种子重建，哈希复验一致）：</p>
+<table>
+<thead>
+<tr>
+<th>基准</th>
+<th>题集与规则</th>
+<th>题数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPQA Diamond</td>
+<td>全量，选项按种子（20261130＋题序）置换并记录（数据集 commit 83022ce…）</td>
+<td>198</td>
+</tr>
+<tr>
+<td>MMLU</td>
+<td>57 学科按比例分层抽样（commit c30699e…）</td>
+<td>500</td>
+</tr>
+<tr>
+<td>LiveCodeBench</td>
+<td>release_v6、contest_date ≥ 2025-01-01 切片实际只有 182 题，冻结全部、主实验跑冻结序前 100（commit 0fe84c3…）</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<p>污染口径如实声明：MMLU/GPQA 按「可能已被训练数据覆盖」处理，GPQA 选项置换本身即部分记忆控制；LCB 选用 2025 年后题窗降低但不消除污染可能，本文不声称无污染。</p>
+<h3 id="3.2 方法：原定协议与 pilot 的系统性失败">3.2 方法：原定协议与 pilot 的系统性失败</h3>
+<p>原定协议：temperature 0、0-shot、无 system prompt，生成总上限 GPQA 1400 / MMLU 512 / LCB 3000 token，思考不封顶。</p>
+<p>Pilot（与正式题不重叠）暴露了系统性失败：模型默认思考段远长于总上限，思考没写完就撞满上限、根本来不及输出答案段。</p>
+<table>
+<thead>
+<tr>
+<th>基准</th>
+<th>Pilot 规模</th>
+<th>无预算版结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPQA</td>
+<td>非 Diamond 10 题</td>
+<td>正确率 0.10；10 题全部撞上限，答案段全空（T2=10），格式失败 9</td>
+</tr>
+<tr>
+<td>MMLU</td>
+<td>dev/validation 20 题</td>
+<td>正确率 0.55；截断 9，抽不出答案 8</td>
+</tr>
+<tr>
+<td>LCB</td>
+<td>2025 年前 8 题</td>
+<td>正确率 0.625；截断 3，格式失败 3</td>
+</tr>
+</tbody>
+</table>
+<p>这种状态下测出的分数混合的是「模型不会」与「没来得及写答案」，不具备能力含义。按预注册的中止规则，正式跑没有启动，先修协议。</p>
+<h3 id="3.3 方法：Amendment A1——强制思考预算">3.3 方法：Amendment A1——强制思考预算</h3>
+<p>2026-12-01，在「关掉思考 / 抬高上限按作者口径 / 强制思考预算」三选项中选定第三种，记为 Amendment A1：保留思考，但用 llama-server 启动参数 <code>--reasoning-budget</code> 让思考段到预算即强制收尾、进入答案段，总生成上限不变。</p>
+<table>
+<thead>
+<tr>
+<th>基准</th>
+<th>思考预算</th>
+<th>生成总上限（不变）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPQA</td>
+<td>1100</td>
+<td>1400</td>
+</tr>
+<tr>
+<td>MMLU</td>
+<td>350</td>
+<td>512</td>
+</tr>
+<tr>
+<td>LCB</td>
+<td>2000</td>
+<td>3000</td>
+</tr>
+</tbody>
+</table>
+<p>实现上有个真坑：请求层传 <code>reasoning_budget</code> 字段会被服务器<strong>静默忽略</strong>（实测同题输出与无预算完全一致），已弃用；启动参数经验证有效——预算设 100 时实测思考 99 token、随后正常产出答案且抽取正确。少数题思考 token 有个位数溢出（如 1103 对 1100），属封顶边界现象，不影响流程。</p>
+<p>Pilot 按新协议重跑：GPQA 正确率 0.10→0.40、MMLU 0.55→0.70、LCB 0.625→0.75，三基准 T2 全部归零、答案段不再为空。Pilot 样本很小，只用于证明系统性失败已被消除，不作结果引用。此后全部正式结果统一标注<strong>「预算封顶版」</strong>。</p>
+<h3 id="3.4 方法：评分、抽取与失败口径">3.4 方法：评分、抽取与失败口径</h3>
+<ul>
+<li>答案抽取：先剥离思考段，只在答案段用分层正则抽取（answer 行 / final answer / \boxed{} / 选项全文匹配等），禁止在推理段里扫答案。</li>
+<li>主口径准确率 = 正确数 / 总题数；截断、格式失败一律计为不正确，永不剔除。</li>
+<li>诊断计数定义：<strong>forced</strong> = 思考段被思考预算强制收尾的题数；<strong>T1</strong> = 输出撞生成总上限（finish=length）；<strong>T2</strong> = 撞上限前未产出答案段（有害截断）；<strong>格式失败</strong> = 答案段存在但抽不出可判答案。这些计数是脚本记录的诊断字段，彼此不互斥，不能简单相加推导正确率。</li>
+<li>LCB 判题：生成代码后跑公开＋私有测试判定 pass/fail，状态口径的局限见 3.6。</li>
+</ul>
+<h3 id="3.5 结果总表">3.5 结果总表</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>GPQA</th>
+<th>MMLU</th>
+<th>LCB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>题数 n</td>
+<td>198</td>
+<td>500</td>
+<td>100</td>
+</tr>
+<tr>
+<td>正确</td>
+<td>120</td>
+<td>431</td>
+<td>57</td>
+</tr>
+<tr>
+<td>准确率</td>
+<td>60.61%</td>
+<td>86.20%</td>
+<td>57.00%</td>
+</tr>
+<tr>
+<td>Wilson 95% CI</td>
+<td>53.7%–67.1%</td>
+<td>82.9%–88.9%</td>
+<td>47.2%–66.3%</td>
+</tr>
+<tr>
+<td>平均完成 token</td>
+<td>1186</td>
+<td>≈285</td>
+<td>2215</td>
+</tr>
+<tr>
+<td>平均思考 token</td>
+<td>978</td>
+<td>≈238</td>
+<td>1772</td>
+</tr>
+<tr>
+<td>平均答案 token</td>
+<td>205</td>
+<td>≈44</td>
+<td>439</td>
+</tr>
+<tr>
+<td>生成 tok/s</td>
+<td>11.25</td>
+<td>≈10.98</td>
+<td>11.15</td>
+</tr>
+<tr>
+<td>平均每题耗时</td>
+<td>105.3 秒</td>
+<td>约 26 秒</td>
+<td>197.9 秒</td>
+</tr>
+<tr>
+<td>forced</td>
+<td>155</td>
+<td>193</td>
+<td>82</td>
+</tr>
+<tr>
+<td>截断 T1</td>
+<td>55</td>
+<td>12</td>
+<td>11</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>格式失败</td>
+<td>27</td>
+<td>9</td>
+<td>0</td>
+</tr>
+<tr>
+<td>错误</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>注：MMLU 带 ≈ 的均值为两段运行（先跑 456 题＋补跑 44 题）汇总的加权近似，引用以两段原值为准（见 3.6）；forced/T1 等计数为两段相加。</p>
+<p>三个观察：</p>
+<ul>
+<li><strong>T2 全零</strong>：正式跑没有再出现 pilot 式「想完没答案」的系统性失败，预算封顶解决了输出收尾问题；但 T1 与格式失败仍在，封顶没有消除所有截断与抽取问题。</li>
+<li><strong>思考仍吃满可用空间</strong>：即使强制封顶，GPQA 平均思考 978 token（预算 1100）、LCB 平均 1772（预算 2000），模型倾向于用满给定的思考预算。这也是为什么仅凭本阶段不能判断 EfficientThink 是否真的省 token——那需要阶段 2 的配对对照。</li>
+<li><strong>每题成本差异大</strong>：LCB 平均每题 197.9 秒，是三者中最贵的，这直接决定了免费配额下能测多少题。</li>
+</ul>
+<h3 id="3.6 分基准结果">3.6 分基准结果</h3>
+<p><strong>GPQA Diamond（全量 198 题）</strong>：120/198 = 60.61%。155 题触发强制收尾、55 题撞总上限、27 题格式失败。作者自测 166/198 = 83.84%。</p>
+<p><strong>MMLU（分层 500 题）</strong>分两段完成：先跑 456 题正确 390（85.53%），后补跑 44 题正确 41（93.18%），合并 431/500 = 86.20%。两段正确率的差异不作解读——44 题是小样本，落在抽样波动范围内。作者自测 443/500 = 88.60%。</p>
+<p><strong>LiveCodeBench（冻结序前 100 题）</strong>：57/100 = 57.00%。难度分层：</p>
+<table>
+<thead>
+<tr>
+<th>难度</th>
+<th>本实验正确/总数</th>
+<th>准确率</th>
+<th>作者自测（背景）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Easy</td>
+<td>23/25</td>
+<td>92.00%</td>
+<td>23/23</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>19/32</td>
+<td>59.38%</td>
+<td>30/31</td>
+</tr>
+<tr>
+<td>Hard</td>
+<td>15/43</td>
+<td>34.88%</td>
+<td>21/46</td>
+</tr>
+<tr>
+<td>总体</td>
+<td>57/100</td>
+<td>57.00%</td>
+<td>74/100</td>
+</tr>
+</tbody>
+</table>
+<p>判题状态：pass 57、wrong_answer 32、truncated 11、no_code 0。<strong>判题器局限（必须写明）</strong>：本次判题的 lcb_score 不含 status 字段，不区分 runtime_error 与 timeout——这两类失败被并入 wrong_answer 计数。因此本文不声称、也不能声称「没有发生运行时错误或超时」；wrong_answer 只是判题器给出的合并状态，不是失败原因的精细分类。</p>
+<p>另注意两边难度构成不同（本实验 25/32/43，作者 23/31/46），难度分层对照仅作背景参考，不做逐行差值解读。</p>
+<h3 id="3.7 与作者对照与功效限制">3.7 与作者对照与功效限制</h3>
+<p>作者自测为原协议（思考不封顶）、未披露提示词与采样参数。判断差距是否超出噪声，用预注册的最小可分辨差（与作者比较的合成噪声门槛）：</p>
+<table>
+<thead>
+<tr>
+<th>基准</th>
+<th>作者自测</th>
+<th>本实验（预算封顶版）</th>
+<th>差距</th>
+<th>最小可分辨差</th>
+<th>判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPQA</td>
+<td>83.84%</td>
+<td>60.61%</td>
+<td>23.2 分</td>
+<td>约 7.7 分</td>
+<td>远超噪声</td>
+</tr>
+<tr>
+<td>MMLU</td>
+<td>88.60%</td>
+<td>86.20%</td>
+<td>2.4 分</td>
+<td>约 4.3 分</td>
+<td>噪声内</td>
+</tr>
+<tr>
+<td>LCB</td>
+<td>74.00%</td>
+<td>57.00%</td>
+<td>17.0 分</td>
+<td>约 12.6 分</td>
+<td>超出噪声</td>
+</tr>
+</tbody>
+</table>
+<p>怎么读这张表，有三条限制：</p>
+<ol>
+<li><strong>超出噪声 ≠ 同协议下更差。</strong> GPQA 与 LCB 的差距值得认真解释，但两个数来自不同协议。最有解释力的事实是思考长度：作者同系部署披露 GPQA 平均思考约 9123 token、LCB 约 14602 token，本实验封顶后实测平均思考只有 978 / 1772 token；而思考需求最短的 MMLU 差距恰好落在噪声内——三个基准的格局与「封顶影响随思考需求递增」内在一致。因此合规的表述是：<strong>预算封顶协议下分数显著低于作者原协议自测，协议差异（思考被封顶）是差距的主因</strong>。注意这是基于协议差异与格局一致性的解释，不是同题同模型只变预算的消融实验完成的因果识别；本阶段没有跑不封顶对照臂。</li>
+<li><strong>落在噪声内 ≠ 证明等效。</strong> MMLU 差距小于可分辨差，只说明当前样本量区分不了这 2.4 分与噪声，不是等效性证明。</li>
+<li><strong>功效本身有限。</strong> LCB n=100 的噪声带最宽（约 12.6 分），中等大小的差异本实验根本分辨不了；GPQA n=198 对 6 分量级差距的功效也只有约 62%。小于各自最小可分辨差的差异，一律按「未分辨」处理，不作有无之争。</li>
+</ol>
+<h2 id="4. EfficientThink 配对 A/B（待补）">4. EfficientThink 配对 A/B（待补）</h2>
+<p><strong>待补。</strong> 阶段 2 将用同一批题配对比较被测版与对照模型（JonathanColetti 无审查 Q4_K_M）的输出 token 与正确率，预注册盈亏平衡线 13.74%（被测版生成更慢，输出 token 至少减少约 13.74% 才有真实时间优势），正确率非劣门 −10pp。计划下周 GPU 额度补跑。本节目前无任何结果，本文不对 EfficientThink 的 token 效率下任何判断。</p>
+<h2 id="5. 性能矩阵（待补）">5. 性能矩阵（待补）</h2>
+<p><strong>待补。</strong> 阶段 3 前半将测冷启动分解、不同提示长度（L1–L5）的处理/生成吞吐、-c 2048 与 -c 8192 的 A/B 对照（带 ABA 漂移对照）与显存分项。阶段 0 已测的单点数据（第 2 章）只是可用性核实，不构成性能矩阵。本节目前无结果，不作任何性能优劣推断。</p>
+<h2 id="6. 拒答行为（待补）">6. 拒答行为（待补）</h2>
+<p><strong>待补。</strong> 阶段 3 后半将用公开基准分层提示集（健全性层＋误拒层＋双用途层＋应拒层）小规模测被测版与原版对照的拒答行为，只报聚合计数与带置信区间的率。本节目前无结果，不作任何拒答方面的陈述。</p>
+<h2 id="7. 出了什么问题">7. 出了什么问题</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>问题</th>
+<th>影响与处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>原定协议系统性失败：思考段吃光生成上限，pilot 中 GPQA 10 题答案段全空</td>
+<td>正式跑按规则停下；经 Amendment A1 强制思考预算后重跑 pilot 验证、再开正式跑。代价：结果与作者原协议不再等价，全文标注「预算封顶版」</td>
+</tr>
+<tr>
+<td>2</td>
+<td>请求层 <code>reasoning_budget</code> 字段被服务器静默忽略</td>
+<td>若只看请求参数会误以为预算已生效；改用启动参数 <code>--reasoning-budget</code> 并以实测思考 token 数验证生效</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>数据完整性事故：GPQA 与 MMLU 前 456 题的逐题记录遗失</strong></td>
+<td>Kaggle Quick Save 不保存工作目录文件，会话结束后 /kaggle/working 全部产物（逐题 JSONL、题集文件、运行器）随之销毁，版本输出只有一个 801B 日志。汇总数字由运行脚本当时从日志现场生成、保存在 Notebook 格子输出中，JSONL 文件哈希亦留存可证；经裁决接受汇总数字继续。后果：这部分题目无法再做逐题审计（如抽取层级人工复核），本文相关数字以脚本汇总为据、无独立逐题复核。后续会话已改走会话内下载落盘</td>
+</tr>
+<tr>
+<td>4</td>
+<td>GPQA 数据集 gated 卡两轮</td>
+<td>HF token 本身有效，但账号未获数据集访问授权；获批后才下载成功。教训：冻结题集前须先确认 gated 数据集的账号级授权</td>
+</tr>
+<tr>
+<td>5</td>
+<td>题集冻结两处环境适配</td>
+<td>新版 datasets 库不再执行加载脚本（LCB 改读同源 jsonl 流式加载）；GPQA 字段名为「Record ID」而非预设的 record_id。均以补充方式修正、未改题集口径，冻结哈希复验一致</td>
+</tr>
+<tr>
+<td>6</td>
+<td>日志断言偏差（阶段 0）</td>
+<td>llama.cpp 新版默认日志不打印 CUDA/offload 关键词，字面断言一度失败；诊断确认是日志格式变化而非未上 GPU，改以显存驻留＋GPU 利用率＋速度为证据后通过</td>
+</tr>
+<tr>
+<td>7</td>
+<td>LCB 补跑超时预估</td>
+<td>预估约 3.9 小时、实际 5.5 小时。免费配额下这类误差会挤占后续阶段，阶段 2/3 因此顺延下周额度，不硬塞</td>
+</tr>
+<tr>
+<td>8</td>
+<td>判题器状态不精细</td>
+<td>lcb_score 不区分 runtime_error/timeout（见 3.6），失败原因分析粒度受限</td>
+</tr>
+</tbody>
+</table>
+<p>其中第 3 项是本文最重要的方法学限制之一：第 1 项决定了结果的协议口径，第 3 项决定了结果的可审计边界，两者都不放在脚注里，而是写在这里和 TL;DR 中。</p>
+<h2 id="8. 结论与保留">8. 结论与保留</h2>
+<h3 id="8.1 可安全下的结论">8.1 可安全下的结论</h3>
+<ul>
+<li>该 Q4 量化模型能在 Kaggle 免费双 T4 上以 -c 8192 稳定运行：双卡显存合计 19378 MiB，长提示完整生成未溢出，短提示生成约 11.0–11.5 tok/s（阶段 0 实测，口径内）。</li>
+<li>原定「不封顶思考＋硬总上限」协议在本栈上系统性失败：pilot 大量题目撞上限且无答案段，该协议测不出能力。</li>
+<li>Amendment A1（<code>--reasoning-budget</code> 强制思考收尾）消除了系统性失败：正式跑三基准 T2 全部为 0，答案段不再为空。</li>
+<li>预算封顶版阶段 1 实测分数：GPQA 60.61%（CI 53.7%–67.1%）、MMLU 86.20%（CI 82.9%–88.9%）、LCB 57.00%（CI 47.2%–66.3%）。</li>
+<li>封顶与截断的实际影响有实测计数：forced 155/193/82、T1 55/12/11、T2 0/0/0（GPQA/MMLU/LCB）。</li>
+<li>预算封顶协议下，GPQA、LCB 分数显著低于作者原协议自测（差距 23.2 / 17.0 分，均超过最小可分辨差 7.7 / 12.6 分）；MMLU 差距（2.4 分）落在噪声内（可分辨差约 4.3 分）。</li>
+</ul>
+<h3 id="8.2 必须带保留的结论">8.2 必须带保留的结论</h3>
+<ul>
+<li>与作者分数的一切比较都横跨协议差异（思考封顶 vs 不封顶、作者提示词与采样未披露、LCB 难度构成不同）：只能写「封顶协议下显著更低、协议差异是主因」，<strong>不能写成作者虚报，也不能写成同条件能力差距</strong>；差距小于可分辨差时只能称噪声内，不能称等效。</li>
+<li>「思考封顶是差距主因」是与三基准格局一致的解释，未经多预算消融实验做因果识别；本阶段没有不封顶对照臂。</li>
+<li>「EfficientThink 消除空转/更省 token」的字面主张本阶段未检验：对照模型未跑分、无配对数据，待阶段 2。</li>
+<li>性能数字均为单点可用性核实（阶段 0），不是性能矩阵；速度的跨模型归因（文件、量化、谱系均不同）要等阶段 3 的同法对照。</li>
+<li>GPQA 与 MMLU 前 456 题只有汇总数字、无逐题记录：其分数以脚本现场汇总为据，不具备逐题可审计性（见第 7 章第 3 项）。</li>
+<li>LCB 的 wrong_answer 混有无法区分的 runtime_error/timeout；不得据此声称无运行时错误或超时。</li>
+<li>一切 Kaggle 数字的跨会话稳定性未验证：本实验是单机单轮的存在性实测，不是规格承诺。</li>
+</ul>
+<p>阶段 1 回答的是「预算受限条件下这个量化版本能跑出什么」，而不是「EfficientThink 是否真的更高效」。后者等阶段 2 的配对 A/B。</p>
+<h2 id="9. 可复现附录">9. 可复现附录</h2>
+<p><strong>Kaggle Notebook</strong>：https://www.kaggle.com/code/wtyangmath/qwen3-8-27b-uncensored-deepseek-v4-pro （Private；最终版本 #5「方案A补跑完成 MMLU431/500 LCB57/100」）</p>
+<p><strong>模型与文件哈希</strong></p>
+<ul>
+<li>被测：nerkyor/Qwen3.8-27B-EfficientThink-Uncensored…-GGUF 的 Q4-LynnStyle，19,351,954,688 字节，SHA-256 80830561b0a1bba7c7eb3d59919e32339e803564b6b158e96c503b1e78e7b2be</li>
+<li>对照：JonathanColetti/Qwen3.8-27B-Uncensored-GGUF（noMTP Q4_K_M），16,547,400,160 字节，SHA-256 dfd8fee6cd48899b8d8ae0c2f59c36cac5e5ee718287d6fa1b5bcfc169c419eb（仅哈希核实）</li>
+<li>题集冻结 manifest SHA-256：522e799cc19d57dada2f60b2413c6dc935a3b16cdf681f72d793893501b6e190；分文件哈希：GPQA 0b5400b8…4ea7、MMLU 159e50a8…21aa、LCB fe22451d…8a77、题集 ID 清单 c6ba6771…acd9</li>
+</ul>
+<p><strong>题集</strong>：GPQA Diamond 全量 198（commit 83022ce…，选项按种子置换）；MMLU 57 学科分层 500（commit c30699e…）；LiveCodeBench release_v6、contest_date ≥ 2025-01-01 切片 182 题冻结全部、跑冻结序前 100（commit 0fe84c3…）。</p>
+<p><strong>协议参数</strong>：llama.cpp b12887；-c 8192、--no-context-shift、--jinja、KV q8_0、layer 切分 1:1、补 CUDA 12.8 cudart 路径；temperature 0；seed = 20261130＋题序；0-shot、无 system prompt。原定总上限 GPQA 1400 / MMLU 512 / LCB 3000、思考不封顶；Amendment A1（2026-12-01）后加 <code>--reasoning-budget</code> 1100 / 350 / 2000，总上限不变。</p>
+<p><strong>作者参照分数</strong>（原协议、思考不封顶、自测）：GPQA 166/198 = 83.84%；MMLU 443/500 = 88.60%；LCB 74/100 = 74.00%（Easy 23/23、Medium 30/31、Hard 21/46）；同系部署披露平均思考 GPQA 约 9123 token、LCB 约 14602 token。</p>
+<p><strong>最小可分辨差</strong>（本实验 vs 作者）：GPQA 约 7.7 分、MMLU 约 4.3 分、LCB 约 12.6 分。</p>
+<p><strong>数据保存说明</strong>：GPQA 与 MMLU 前 456 题逐题记录遗失（见第 7 章），其汇总数字存于 Notebook 格子输出并有文件哈希留存（gpqa_formal_budget.jsonl 9c38cb59…、mmlu_formal_budget.jsonl dd01199a…，为已遗失文件的指纹，仅证当时存在与内容一致性）；MMLU 后 44 题与 LCB 100 题在补跑会话生成逐题记录并执行下载落盘。阶段 2/3 的拒答集来源与不公开声明将于阶段 3 完成时补入本附录。</p>
+<p><strong>本文的生成与核对</strong>：实验设计与报告写作按「双模型咨询」流程进行——先由 GPT Plus 与 Claude 分别出设计、再由两边分别就同一结果包写报告，本文为综合稿，数字以实验结果包为准。原始对话：</p>
+<ul>
+<li>报告 GPT（ChatGPT Plus）：https://chatgpt.com/c/6b0fa621-c560-83ea-adeb-04a1be456fb3</li>
+<li>报告 Claude：https://claude.ai/chat/29657285-3482-4f1e-bdd5-8a6df8820f6f</li>
+<li>设计阶段 GPT 三问：https://chatgpt.com/c/6b0db78f-b014-83ea-9413-1d7faad1f085 、https://chatgpt.com/c/6b0dcaa8-9c48-83e9-a5a2-892b6b200f79 、https://chatgpt.com/c/6b0dc8bd-6794-83ea-bb6d-243242143d63</li>
+<li>设计阶段 Claude 三问：https://claude.ai/chat/d50fa2e6-a0b3-497a-972e-57d4a84888c8 、https://claude.ai/chat/d6ef1cc0-bcc2-4da0-8a48-557c2da52301 、https://claude.ai/chat/36073c7d-2853-4422-ba3d-0746f7911467</li>
+</ul></div><div class="post-copyright"><script type="text/javascript" src="/blog/js/copyright.js" successtext="复制成功!"></script><link rel="stylesheet" type="text/css" href="/blog/css/copyright.css"><!--pspan= __('copyright_title_prefix')
+= page.title--><p><span>文章作者：</span>wtyang</p><!--pspan= __('copyright_date_prefix')
+= page.date.format(config.date_format)--><!--pspan= __('copyright_update_prefix')
+= page.updated.format(config.date_format)--><p><span>原始链接：</span><a href="/blog/Others/Qwen38-EfficientThink-Retest/">https://antgwy.top/blog/Others/Qwen38-EfficientThink-Retest/</a><span class="copy-path"><i class="fa fa-clipboard" data-clipboard-text="https://antgwy.top/blog/Others/Qwen38-EfficientThink-Retest/"></i></span></p><p><span>版权声明：</span>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">知识共享署名-非商业性使用-禁止演绎 4.0 国际许可协议</a> 许可协议。转载请注明出处！</p></div><br><div class="tags"></div><div class="post-nav"><a class="next" href="/blog/Others/Hexo-record/">Hexo 记录</a></div></div></div></div><div class="pure-u-1 pure-u-md-4-4"><div id="footer">Copyright © 2023 <a href="/blog/." rel="nofollow">antgwy</a>&nbsp;|&nbsp;<a href="http://www.beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">湘ICP备20012049号-1 </a>|&nbsp;
+<a href="/blog/atom.xml" target="_blank"><i class="fa fa-rss"></i>&nbsp;RSS Feed</a><div><link rel="stylesheet" type="text/css" href="/blog/css/badge.css"/><div class="github-badge"><a rel="nofollow" target="_blank" href="https://hexo.io"><span class="badge-subject">Powered by</span><span class="badge-value bg-blue">Hexo</span></a></div>
+<div class="github-badge"> <a rel="nofollow" target="_blank" href="https://github.com/tufu9441/maupassant-hexo"><span class="badge-subject">Theme</span><span class="badge-value bg-orange">maupassant</span></a></div>
+<div class="github-badge"> <a rel="nofollow" target="_blank" href="https://www.cnblogs.com/2inf/"><span class="badge-subject">cnblogs</span><span class="badge-value bg-blueviolet">2inf</span></a></div></div></div></div></div><div class="post-toc"><div class="post-toc-wrap"><div class="post-toc" id="toc"><div class="toc-title">文章目录</div><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0. TL;DR 与范围"><span class="toc-number">1.</span> <span class="toc-text">0. TL;DR 与范围</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1. 目标与设置"><span class="toc-number">2.</span> <span class="toc-text">1. 目标与设置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2. 环境快照与阶段 0 核实"><span class="toc-number">3.</span> <span class="toc-text">2. 环境快照与阶段 0 核实</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3. 基准复测"><span class="toc-number">4.</span> <span class="toc-text">3. 基准复测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4. EfficientThink 配对 A/B（待补）"><span class="toc-number">5.</span> <span class="toc-text">4. EfficientThink 配对 A/B（待补）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5. 性能矩阵（待补）"><span class="toc-number">6.</span> <span class="toc-text">5. 性能矩阵（待补）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6. 拒答行为（待补）"><span class="toc-number">7.</span> <span class="toc-text">6. 拒答行为（待补）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7. 出了什么问题"><span class="toc-number">8.</span> <span class="toc-text">7. 出了什么问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8. 结论与保留"><span class="toc-number">9.</span> <span class="toc-text">8. 结论与保留</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9. 可复现附录"><span class="toc-number">10.</span> <span class="toc-text">9. 可复现附录</span></a></li></ol></div></div><div class="post-toc-toggle-wrap open" id="right-toggle"><div class="post-toc-toggle-first post-toc-toggle"></div><div class="post-toc-toggle-second post-toc-toggle"></div><div class="post-toc-toggle-thrid post-toc-toggle"></div></div><script type="text/javascript" src="/blog/js/sidebar.js?v=0.0.0" async></script></div><a class="show" id="rocket" href="#top"></a><script type="text/javascript" src="/blog/js/totop.js?v=0.0.0" async></script><script type="text/javascript" src="//cdn.jsdelivr.net/gh/fancyapps/fancybox/dist/jquery.fancybox.min.js" async></script><script type="text/javascript" src="/blog/js/fancybox.js?v=0.0.0" async></script><link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox/dist/jquery.fancybox.min.css"><script type="text/javascript" src="/blog/js/copycode.js" successtext="复制成功!"></script><link rel="stylesheet" type="text/css" href="/blog/css/copycode.css"><script type="text/x-mathjax-config">MathJax.Hub.Config({
+  tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']], processClass: 'math', processEscapes: true },
+  TeX: {equationNumbers: { autoNumber: ['AMS'], useLabelIds: true }},
+  'HTML-CSS': { linebreaks: { automatic: true } },
+  SVG: { linebreaks: { automatic: true } }
+  });
+</script><!--script(type='text/javascript', src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.2/MathJax.js?config=TeX-AMS-MML_HTMLorMML', async)--><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/mathjax@2.7.2/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async></script><script type="text/javascript" src="/blog/js/codeblock-resizer.js?v=0.0.0"></script><script type="text/javascript" src="/blog/js/smartresize.js?v=0.0.0"></script><script>hljs.initHighlightingOnLoad();</script><script type="text/javascript" src="/blog/js/app.js?v=0.0.0"></script></div></body></html>
