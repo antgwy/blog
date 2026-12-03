@@ -57,21 +57,9 @@ a:focus {
 .clear {
   clear: both; }
 
-div {
+div, main {
   box-sizing: border-box; }
 
-#header,
-#layout,
-#footer {
-  opacity: 0;
-  transform: translate3d(0, -20px, 0);
-  transition: all .5s ease; }
-
-#header.loaded,
-#layout.loaded,
-#footer.loaded {
-  transform: translate3d(0, 0, 0);
-  opacity: 1; }
 
 #header {
   padding: 58px 0 0;
@@ -453,6 +441,37 @@ div {
     font: bold 25px / 1.1 "ff-tisa-web-pro", Cambria, "Times New Roman", Georgia, Times, sans-serif; }
   .post-archive .date {
     padding-right: .7em; }
+
+
+  .post-archive .archive-title {
+    margin: 0 0 .6em;
+    font: bold 30px / 1.2 "ff-tisa-web-pro", Cambria, "Times New Roman", Georgia, Times, sans-serif; }
+  .archive-list ul.listing {
+    margin: 0 0 1.2em;
+    padding-left: 0;
+    list-style: none; }
+  .archive-list ul.listing li {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: .7em;
+    align-items: baseline; }
+  .archive-list .date {
+    padding-right: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums; }
+  .archive-list h2 {
+    margin-top: .9em; }
+  .archive-list > h2:first-of-type {
+    margin-top: 0; }
+
+@media print, screen and (max-width: 35.5em) {
+  .archive-list ul.listing li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    margin-bottom: .5em; }
+  .archive-list ul.listing li a {
+    padding: .15em 0 .35em;
+    overflow-wrap: break-word; } }
 
 /* for archive page ends*/
 /* middle*/
