@@ -561,6 +561,7 @@ function edit(item) {
         ['steam_votes', 'Steam 评价数'],
       ];
       for (const [name, label] of enrichment) {
+        if ((name === 'steam_pct' || name === 'steam_votes') && item.kind !== 'game') continue;
         const input = node('input');
         field(fields, name, label, input);
         input.removeAttribute('name');
