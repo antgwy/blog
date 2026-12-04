@@ -7,7 +7,7 @@ const statuses = {
   anime: {wish: '想看', doing: '在看', done: '看过', hold: '搁置', dropped: '抛弃'},
   game: {wish: '想玩', doing: '在玩', done: '玩过', hold: '搁置', dropped: '抛弃'},
 };
-const sorts = {release_desc: '发行日期', rating_desc: '评分', title: '标题'};
+const sorts = {release_desc: '发行日期', rating_desc: '评分', ext_rating_desc: '社区评分', title: '标题'};
 const state = {items: [], offline: false, token: null, selecting: false, selected: new Set()};
 let result;
 let toolbar;
@@ -77,6 +77,7 @@ function readHash() {
   state.view = ['wall', 'list'].includes(hash.get('view')) ? hash.get('view') : '';
   state.item = Number(hash.get('item')) || null;
   state.ids = (hash.get('ids') || '').split(',').map(Number).filter(id => id > 0);
+  state.high = hash.get('high') === '1';
   state.only = hash.get('only') === '1' || hash.get('only') === 'true';
   state.open = hash.has('open') ? new Set(hash.get('open').split(',').filter(Boolean)) : null;
 }
@@ -87,6 +88,7 @@ function urlForState() {
     if (state[key]) hash.set(key, state[key]);
   }
   if (state.open) hash.set('open', [...state.open].join(','));
+  if (state.high) hash.set('high', '1');
   if (state.only) hash.set('only', '1');
   if (state.ids.length) hash.set('ids', state.ids.join(','));
   const url = new URL(location.href);
@@ -124,11 +126,14 @@ function filteredItems() {
     (!state.status || item.status === state.status) &&
     (!state.tag || item.tags.includes(state.tag)) &&
     (!state.year || yearOf(item) === state.year) &&
+    (!state.high || (item.ext_score >= 8 && item.ext_votes >= 50)) &&
     (!state.only || state.ids.includes(item.id)) &&
     (!q || [item.title, item.original_title, item.review, ...item.tags]
       .some(text => (text || '').toLowerCase().includes(q))));
   if (state.sort === 'title') items.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
   else if (state.sort === 'rating_desc') items.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  else if (state.sort === 'ext_rating_desc') items.sort((a, b) =>
+    (b.ext_score ?? -1) - (a.ext_score ?? -1) || (b.ext_votes ?? -1) - (a.ext_votes ?? -1));
   else items.sort((a, b) => b.release_date.localeCompare(a.release_date));
   return items;
 }
@@ -170,6 +175,17 @@ function renderControls() {
     select('排序', Object.entries(sorts), state.sort, value => change('sort', value)),
     select('视图', [['', '自动布局'], ['wall', '卡片墙'], ['list', '紧凑列表']], state.view, value => change('view', value)),
     select('分组', [['status', '按状态分组'], ['year', '按年份分组']], state.group, value => change('group', value)));
+  const highLabel = node('label', 'ag-high', '只看高分');
+  highLabel.title = 'Bangumi 社区评分至少 8 分，且至少 50 人评分';
+  const high = node('input');
+  high.type = 'checkbox';
+  high.checked = state.high;
+  high.addEventListener('change', () => {
+    change('high', high.checked);
+    toolbar.querySelector('.ag-high input').focus();
+  });
+  highLabel.prepend(high);
+  filters.append(highLabel);
   const actions = node('div', 'ag-tools');
   actions.append(button('全部展开', () => toggleAll(true)), button('全部折叠', () => toggleAll(false)),
     button('导出 JSON', download), button('复制分享链接', share), button('复制 Markdown', copyMarkdown),
@@ -212,17 +228,29 @@ function cover(item) {
   const placeholder = node('span', 'ag-cover', [...item.title][0]);
   placeholder.style.setProperty('--ag-hue', hash % 360);
   placeholder.setAttribute('aria-hidden', 'true');
-  const url = safeUrl(item.cover_url);
-  if (url) {
-    const image = node('img');
+  const local = /^\/covers\/\d+\.jpg$/.test(item.cover_url);
+  const url = local ? new URL(item.cover_url, location.href).href : safeUrl(item.cover_url);
+  const fallback = safeUrl(item.cover_src);
+  if (url || fallback) {
+    const contain = item.cover_w > 0 && item.cover_h > 0 && item.cover_w >= item.cover_h;
+    const image = node('img', contain ? 'ag-contain' : '');
     image.alt = '';
     image.loading = 'lazy';
     image.referrerPolicy = 'no-referrer';
-    image.addEventListener('error', () => image.remove(), {once: true});
-    image.src = url;
+    image.addEventListener('error', () => {
+      if (fallback && image.src !== fallback) image.src = fallback;
+      else image.remove();
+    });
+    image.src = url || fallback;
     placeholder.append(image);
   }
   if (item.rating !== null) placeholder.append(node('span', 'ag-rating', item.rating));
+  if (typeof item.ext_score === 'number' && item.ext_votes >= 10) {
+    const badge = node('span', 'ag-bgm-rating', '★ ' + item.ext_score.toFixed(1));
+    badge.title = 'Bangumi 社区评分 · ' + item.ext_votes + ' 人 · 数据 ' + (item.ext_fetched_at || '—');
+    badge.append(node('small', '', 'bgm'));
+    placeholder.append(badge);
+  }
   return placeholder;
 }
 
@@ -272,6 +300,73 @@ function card(item) {
   return card;
 }
 
+function externalLink(label, href) {
+  const link = node('a', '', label);
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
+function community(item) {
+  const bgmId = item.external_ids?.bangumi;
+  const hasScore = typeof item.ext_score === 'number';
+  const hasSteam = item.kind === 'game' && typeof item.steam_pct === 'number';
+  if (!hasScore && !hasSteam && !/^\d+$/.test(bgmId) && item.kind !== 'anime') return null;
+  const section = node('section', 'ag-community');
+  section.append(node('h4', '', '社区评分'));
+  if (hasScore) {
+    const summary = node('p', 'ag-community-summary');
+    const rank = item.ext_rank > 0 ? ' · 排名 #' + item.ext_rank : '';
+    summary.append(node('strong', '', item.ext_score.toFixed(1)),
+      node('span', 'ag-meta', 'bgm ' + item.ext_votes + ' 人评分' + rank));
+    section.append(summary);
+    if (item.ext_fetched_at) section.append(node('p', 'ag-meta', '更新于 ' + item.ext_fetched_at.slice(0, 10)));
+    let distribution;
+    try {
+      distribution = JSON.parse(item.ext_dist);
+    } catch {
+      distribution = null;
+    }
+    if (distribution && item.ext_votes > 0) {
+      const chart = node('ol', 'ag-distribution');
+      chart.setAttribute('aria-label', 'Bangumi 评分分布');
+      for (let score = 10; score >= 1; score--) {
+        const votes = distribution[score] || 0;
+        const row = node('li');
+        row.title = score + ' 分 · ' + votes + ' 人';
+        row.setAttribute('aria-label', row.title);
+        const track = node('span', 'ag-distribution-track');
+        const bar = node('span');
+        bar.style.width = Math.min(100, 100 * votes / item.ext_votes) + '%';
+        track.append(bar);
+        row.append(node('span', '', score), track);
+        chart.append(row);
+      }
+      section.append(chart);
+    }
+  }
+  const sources = node('div', 'ag-links');
+  if (/^\d+$/.test(bgmId)) sources.append(externalLink('Bangumi 条目', 'https://bgm.tv/subject/' + bgmId));
+  if (item.kind === 'anime') {
+    sources.append(externalLink('豆瓣搜索',
+      'https://search.douban.com/movie/subject_search?search_text=' + encodeURIComponent(item.title)));
+  }
+  if (sources.childElementCount) section.append(sources);
+  if (hasSteam) {
+    const match = [item.official_url, item.external_url].map(url =>
+      /^https?:\/\/store\.steampowered\.com\/app\/(\d+)(?:[/?#]|$)/i.exec(url)).find(Boolean);
+    const appid = match?.[1] || item.external_ids?.steam;
+    const row = node('p', 'ag-steam ag-links');
+    const label = 'Steam 好评率 ' + item.steam_pct + '% · ' + item.steam_votes + ' 条评价';
+    row.append(/^\d+$/.test(appid)
+      ? externalLink(label, 'https://store.steampowered.com/app/' + appid + '/')
+      : node('span', '', label));
+    section.append(row);
+  }
+  return section;
+}
+
 function details(item) {
   const panel = node('div', 'ag-detail');
   panel.id = 'ag-detail-' + item.id;
@@ -282,7 +377,10 @@ function details(item) {
   const tags = node('div', 'ag-chips');
   for (const tag of item.tags) tags.append(button(tag, () => change('tag', tag)));
   if (item.legacy) tags.append(node('span', 'ag-tag', '旧记录待复核'));
-  panel.append(tags, node('p', 'ag-review', item.review || '暂无简评。'));
+  panel.append(tags);
+  const ratings = community(item);
+  if (ratings) panel.append(ratings);
+  panel.append(node('p', 'ag-review', item.review || '暂无简评。'));
   const links = node('div', 'ag-links');
   for (const [label, url] of [['官方页面', item.official_url], ['外部链接', item.external_url]]) {
     const href = safeUrl(url);
@@ -436,7 +534,7 @@ function edit(item) {
     const fieldsSpec = [
       ['title', '标题'], ['original_title', '原名'], ['subtype', '类型'],
       ['release_date', '发行日期（年份或年月日）'], ['rating', '评分（1–10）', 'number'],
-      ['cover_url', '封面地址', 'url'], ['official_url', '官方地址', 'url'],
+      ['cover_url', '封面地址'], ['official_url', '官方地址', 'url'],
       ['external_url', '外部地址', 'url'], ['tags', '标签（逗号分隔）'],
       ['progress_current', '当前进度', 'number'], ['progress_total', '总进度', 'number'],
       ['platform', '平台'],
@@ -445,6 +543,7 @@ function edit(item) {
       const input = field(fields, name, label, node('input'));
       input.type = type;
       input.value = name === 'tags' ? (item?.tags || []).join('，') : (item?.[name] ?? '');
+      if (name === 'cover_url') input.inputMode = 'url';
       if (type === 'number') input.min = name === 'rating' ? 1 : 0;
       if (name === 'rating') input.max = 10;
       if (name === 'title') {
@@ -453,6 +552,22 @@ function edit(item) {
       }
     }
     field(fields, 'review', '简评', node('textarea')).value = item?.review || '';
+    if (item) {
+      const enrichment = [
+        ['cover_src', '远程封面地址'], ['cover_w', '封面宽度'], ['cover_h', '封面高度'],
+        ['ext_score', '社区评分'], ['ext_votes', '社区评分人数'], ['ext_rank', '社区排名'],
+        ['ext_dist', '社区评分分布'], ['ext_source', '社区评分来源'],
+        ['ext_fetched_at', '社区评分更新时间'], ['steam_pct', 'Steam 好评率'],
+        ['steam_votes', 'Steam 评价数'],
+      ];
+      for (const [name, label] of enrichment) {
+        const input = node('input');
+        field(fields, name, label, input);
+        input.removeAttribute('name');
+        input.readOnly = true;
+        input.value = item[name] ?? '';
+      }
+    }
     if (item?.legacy) {
       const legacy = field(fields, 'reviewed', '标记为已复核', node('input'));
       legacy.type = 'checkbox';
@@ -580,7 +695,7 @@ function share() {
       announce('请选择当前页签中的条目。');
       return;
     }
-    for (const key of ['q', 'status', 'tag', 'year', 'item']) hash.delete(key);
+    for (const key of ['q', 'status', 'tag', 'year', 'item', 'high']) hash.delete(key);
     hash.set('ids', selected.map(item => item.id).join(','));
     hash.set('only', '1');
     hash.set('open', [...new Set(selected.map(openGroup))].join(','));
