@@ -3,7 +3,6 @@ https://antgwy.top/blog/Algorithm/Dancing-Links/
 https://antgwy.top/blog/Algorithm/BST/
 https://antgwy.top/blog/Math/Talk-about-a-few-special-functions/
 https://antgwy.top/blog/Math/Algebra-groups/
-https://antgwy.top/blog/about/index.html
 https://antgwy.top/blog/Algorithm/Algorithm-template/
 https://antgwy.top/blog/Others/Test-post/
 https://antgwy.top/blog/Algorithm/Summary-of-string-algorithm/
