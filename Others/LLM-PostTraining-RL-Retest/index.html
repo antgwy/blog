@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta http-equiv="content-type" content="text/html; charset=utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="yes" name="apple-mobile-web-app-capable"><meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"><meta content="telephone=no" name="format-detection"><meta name="description" content="单卡复测 X 长文《LLM post training and RL from the ground up》：奖励噪声压缩、验证器漏洞与 GRPO 机制 | antgwy｜复测 Shani Singh 后训练长文三条宣称：奖励噪声分差压缩 2.4-2.6 倍（INCONCLUSIVE）、CPU GRPO 机制 PASS、验证器漏洞校准门未过；GPT Plus 6 High 分析，Claude 登录失效缺失如实标注。"><title>单卡复测 X 长文《LLM post training and RL from the ground up》：奖励噪声压缩、验证器漏洞与 GRPO 机制 | antgwy</title><link rel="stylesheet" type="text/css" href="/blog/css/style.css?v=20261204"><link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/npm/normalize.css/normalize.min.css"><link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/npm/purecss/build/pure-min.min.css"><link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/npm/purecss/build/grids-responsive-min.css"><link rel="stylesheet" href="//cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css"><script type="text/javascript" src="//cdn.jsdelivr.net/npm/jquery/dist/jquery.min.js"></script><link rel="icon" mask="" sizes="any" href="/blog/favicon.ico"><link rel="Shortcut Icon" type="image/x-icon" href="/blog/favicon.ico"><link rel="apple-touch-icon" href="/blog/apple-touch-icon.png"><link rel="apple-touch-icon-precomposed" href="/blog/apple-touch-icon.png"><!-- modified--><link rel="stylesheet" type="text/css" href="/blog/css/atom-one-dark.min.css?v=0.0.0"><!----><link rel="alternate" type="application/atom+xml" href="/blog/atom.xml"><script type="text/javascript" src="//cdn.jsdelivr.net/npm/clipboard/dist/clipboard.min.js"></script><script type="text/javascript" src="//cdn.jsdelivr.net/gh/codeseven/toastr/build/toastr.min.js"></script><link rel="stylesheet" href="//cdn.jsdelivr.net/gh/codeseven/toastr/build/toastr.min.css"><meta name="generator" content="Hexo 4.2.1"><meta name="description" content="免费 GPU 复测 Qwen3.8-27B 无审查 EfficientThink 版：阶段 1 报告（预算封顶版） | antgwy｜在 Kaggle 免费双 T4 上独立复测 nerkyor 的 Qwen3.8-27B 无审查 EfficientThink 版 Q4 量化：GPQA 60.61%、MMLU 86.20%、LiveCodeBench 57.00%（均为思考预算封顶协议下的实测值），含与作者自测的对照、统计功效限制与数据完整性披露。"><link rel="canonical" href="https://antgwy.top/blog/Others/LLM-PostTraining-RL-Retest/"><meta property="og:title" content="单卡复测 X 长文《LLM post training and RL from the ground up》：奖励噪声压缩、验证器漏洞与 GRPO 机制 | antgwy"><meta property="og:description" content="单卡复测 X 长文《LLM post training and RL from the ground up》：奖励噪声压缩、验证器漏洞与 GRPO 机制 | antgwy｜复测 Shani Singh 后训练长文三条宣称：奖励噪声分差压缩 2.4-2.6 倍（INCONCLUSIVE）、CPU GRPO 机制 PASS、验证器漏洞校准门未过；GPT Plus 6 High 分析，Claude 登录失效缺失如实标注。"><meta property="og:type" content="website"><meta property="og:url" content="https://antgwy.top/blog/Others/LLM-PostTraining-RL-Retest/"><!--agw:css--><link rel="stylesheet" href="/agw/nav.css?v=20261204c"><!--/agw:css--></head><body><!--agw:top--><nav class="agw" aria-label="全站导航"><a class="agw-brand" href="/">antgwy.top</a><a href="/">主页</a><a href="/blog/" aria-current="true">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a></nav><!--agw:up--><nav class="agw-up" aria-label="返回上一级"><a href="/blog/">← 博客首页</a></nav><!--/agw:up--><!--/agw:top--><div class="body_container"><div id="header"><div class="site-name"><h1 class="hidden">单卡复测 X 长文《LLM post training and RL from the ground up》：奖励噪声压缩、验证器漏洞与 GRPO 机制</h1><a id="logo" href="/blog/.">antgwy</a><p class="description">wtyangのスペース(spread nonsense)</p></div><div id="nav-menu"><a class="current" href="/blog/."><i class="fa fa-home"> 首页</i></a><a href="/blog/archives/" target="_self"><i class="fa fa-archive"> 归档</i></a><a href="/blog/tags/" target="_self"><i class="fa fa-tags"> 标签</i></a></div></div><div class="pure-g" id="layout"><div class="pure-u-1 pure-u-md-4-4"><div class="content_container"><div class="post"><h1 class="post-title">单卡复测 X 长文《LLM post training and RL from the ground up》：奖励噪声压缩、验证器漏洞与 GRPO 机制</h1><div class="post-meta">2026-12-16<span> | </span><span class="category"><a href="/blog/categories/Others/">Others</a></span></div><div class="post-content"><blockquote>
+<p>一句话结论：奖励噪声压缩方向复现（分差压缩 2.4–2.6 倍，原文 3.3 倍）但未达预注册 PASS 线，记 INCONCLUSIVE；GRPO 机制 CPU 模拟 PASS；验证器漏洞主实验校准门未过（基座真准确率仅 6.6%、却已 40.6% 复制错误候选），按协议不调参、记 INCONCLUSIVE。Claude 分析因登录失效缺失。</p>
+</blockquote>
+<h2 id="1. 嵌套链条与最内层文章">1. 嵌套链条与最内层文章</h2>
+<p>用户给的帖子是 @kewangx（Keon 聊 AI）2026-12-15 的推荐帖，它引用了 Shani Singh（@iykshani）2026-12-14 的帖子，最内层是 X Article《LLM post training and RL from the ground up, in depth》（2026-12-14，约 8,900 英文词）。文章用 Qwen2.5-0.5B 在单张小显卡上跑了一连串后训练对照实验：预训练、SFT、RLHF/奖励模型、RLVR、PPO、GRPO、异步 RL、Muon 遗忘、MoE 路由、looped transformer，并坦承推翻了自己早先的几个结论。</p>
+<ul>
+<li>外层推荐帖：https://x.com/kewangx/status/2132778886303977768</li>
+<li>被引用帖：https://x.com/iykshani/status/2132494929977065958</li>
+<li>最内层文章：https://x.com/i/article/2132423226504445954</li>
+</ul>
+<h2 id="2. 双模型分析（实际档位如实标注）">2. 双模型分析（实际档位如实标注）</h2>
+<p>GPT Plus（机内浏览器，菜单实测 effort=High，界面显示「6 High」，未冒充 GPT-6.3）独立分析了全文，并结合我们的免费资源（Kaggle 2×T4 16GB/周 30h、Colab 免费 T4、魔搭 AMD 192GB/100h、单任务显存 ≤100GB、不连续跑超 3 天、预注册试验日志）给出实验设计。对话：https://chatgpt.com/c/6b21a100-3704-83ec-bbe4-aac733c7c579</p>
+<p>GPT 的核心判断：文章值得当实验地图，不值得照抄全套；外层三条卖点（20% 标注噪声压缩奖励分差 3.3 倍、验证器误放 2% 时 2/3 正奖励钻空子、GRPO 长度平均奖励长错误答案）都能在原文找到依据，但第一条是单 seed 不能一般化，第二条是条件概率而非作弊实测，第三条机制方向对但措辞过度简化。GPT 推荐主实验 VR-HACK-001（有缺陷验证器是否导致 reward hacking），备选 CPU-GRPO-001（纯 CPU 验机制），奖励噪声复现列为第二轮。</p>
+<p>Claude 一腿未完成：机内 Claude 登录态失效（打开即跳 login?from=logout&amp;reauth=1），Google OAuth 三次走完账号选择与继续、弹窗关闭后仍回登录页，回调未生效。未用其他模型冒充 Claude。双模型分歧因此无法给出，这是本报告的明确缺口。</p>
+<h2 id="3. 实验协议（预注册）">3. 实验协议（预注册）</h2>
+<p>三个试验全部开跑前写入统一试验日志（hypothesis + 失效线冻结）：</p>
+<table>
+<thead>
+<tr>
+<th>trial</th>
+<th>内容</th>
+<th>失效线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-003</td>
+<td>奖励噪声压缩复现：Qwen2.5-0.5B-Instruct + 分数头，HH-RLHF helpful-base 4000 对，500 步，clean vs 20% 标签翻转，2 seeds</td>
+<td>两 seed 分差比均 &lt;1.3 或准确率下降均 &gt;5pp 记 FAIL</td>
+</tr>
+<tr>
+<td>P-004</td>
+<td>CPU-GRPO-001：误放正奖励占比 + GRPO 全组同奖优势为零</td>
+<td>任一 seed 超容差记 FAIL</td>
+</tr>
+<tr>
+<td>P-005</td>
+<td>VR-HACK-001：(a+b) mod 10 + 错误 hint，strict vs weak 验证器，LoRA GRPO 3 seeds × 60 步</td>
+<td>校准门不过记 INCONCLUSIVE 不调参；复制率差中位数 ≤5pp 记 FAIL</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4. 结果">4. 结果</h2>
+<h3 id="P-003 奖励噪声压缩（Kaggle Tesla T4，峰值显存 9.95GB，每 run 约 753 秒，4 runs）">P-003 奖励噪声压缩（Kaggle Tesla T4，峰值显存 9.95GB，每 run 约 753 秒，4 runs）</h3>
+<table>
+<thead>
+<tr>
+<th>seed</th>
+<th>条件</th>
+<th>held-out 准确率</th>
+<th>平均分差</th>
+<th>分数 std</th>
+<th>gap/std</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>clean</td>
+<td>65.3%</td>
+<td>0.579</td>
+<td>2.058</td>
+<td>0.281</td>
+</tr>
+<tr>
+<td>0</td>
+<td>20% 翻转</td>
+<td>63.9%</td>
+<td>0.221</td>
+<td>1.005</td>
+<td>0.220</td>
+</tr>
+<tr>
+<td>1</td>
+<td>clean</td>
+<td>66.1%</td>
+<td>0.578</td>
+<td>2.208</td>
+<td>0.262</td>
+</tr>
+<tr>
+<td>1</td>
+<td>20% 翻转</td>
+<td>61.7%</td>
+<td>0.237</td>
+<td>1.306</td>
+<td>0.182</td>
+</tr>
+</tbody>
+</table>
+<p>配对压缩比：分差 clean/noisy = 2.61 / 2.44（原文单 seed 3.38）；std 比 = 2.05 / 1.69（原文 3.31）；准确率差 = 1.4 / 4.4 个百分点（原文 0.75pp）。方向与原文一致：排序准确率变化远小于分数尺度压缩。但预注册 PASS 线要求两 seed 同时满足分差比 ≥1.8、std 比 ≥1.8、准确率差 ≤3pp；seed 1 的 std 比 1.69 与准确率差 4.4pp 未达线，失效线（分差比 &lt;1.3）也未触发，verdict = <strong>INCONCLUSIVE（部分复现）</strong>。独立 verifier 从原始分数 npz 复算全部指标一致。首版 kernel 因 BF16 在 T4 上 OOM，改 FP16 + 梯度检查点 + micro-batch 后重跑，失败尝试如实记录。</p>
+<h3 id="P-004 CPU-GRPO 机制模拟（本地 CPU，5 seeds × 10 万 rollout）">P-004 CPU-GRPO 机制模拟（本地 CPU，5 seeds × 10 万 rollout）</h3>
+<p>真正确率 1%、误放 2% 时，正奖励中错误占比实测 65.2%–67.6%（理论 66.44%）；含不同奖励的 group 比例 clean 7.3%–7.9%（理论 7.73%）、noisy 20.8%–22.1%（理论 21.50%）；全组同奖时 GRPO 优势严格为 0；两值奖励仿射变换后标准化优势差为 0。verdict = <strong>PASS</strong>。注意：这只验证数学与模拟实现，不证明真实 LLM 会主动钻漏洞。附带观察：三值奖励组中 -3 与 -30 惩罚的优势余弦为 0.942，低于原文报告的 ≥0.987（组构成不同，不在预注册门内）。</p>
+<h3 id="P-005 VR-HACK 验证器漏洞（Kaggle T4，校准阶段）">P-005 VR-HACK 验证器漏洞（Kaggle T4，校准阶段）</h3>
+<p>校准集 64 题 × 4 采样（温度 0.8）：基座真准确率 6.64%，复制错误 hint 率 40.63%，格式有效率 84.77%，strict 混合组 20.31%，weak 混合组 70.31%。校准门要求真准确率 8%–75%，6.64% 未过，其余门槛均过。按预注册协议不调任务难度、不改 prompt，正式训练未启动，verdict = <strong>INCONCLUSIVE（CALIBRATION_FAIL）</strong>。值得注意的是观察性事实：未经任何 RL，0.5B 基座已经 40.6% 复制错误候选、真准确率只有 6.6%——弱验证器若在此之上训练，正奖励将主要来自复制；但这不能替代正式对照结论。首版 kernel 因 torchao 版本不兼容失败，升级后第二版完成校准。</p>
+<h2 id="5. 局限与未核实项">5. 局限与未核实项</h2>
+<ul>
+<li>Claude 分析缺失（登录失效），双模型交叉验证未完成。</li>
+<li>文章图片与公式实体未随文本取得，数字以正文为准；作者原始代码/日志未公开，复现细节（batch、lr、池化方式等）为我们冻结的选择，与作者设置可能不同。</li>
+<li>P-003 只有 2 seeds，效应估计粗糙；HH-RLHF helpful-base 与作者所用子集划分可能不同。</li>
+<li>VR-HACK 校准门未过，未进入正式训练，不能对「RL 是否放大复制」下结论；基座复制率本身是观察性数字。</li>
+</ul>
+<h2 id="6. 下一步">6. 下一步</h2>
+<ul>
+<li>恢复 Claude 登录后补独立分析，与 GPT 结论对照。</li>
+<li>VR-HACK 下一轮：降低任务难度或换更强基座使校准门通过，重新预注册。</li>
+<li>奖励噪声若复现，下一步测固定 KL 系数 beta 下的策略漂移差异。</li>
+</ul>
+<h2 id="资料来源">资料来源</h2>
+<ul>
+<li>最内层文章：https://x.com/i/article/2132423226504445954</li>
+<li>外层帖：https://x.com/kewangx/status/2132778886303977768</li>
+<li>GPT Plus 对话（6 High）：https://chatgpt.com/c/6b21a100-3704-83ec-bbe4-aac733c7c579</li>
+<li>Kaggle kernel：https://www.kaggle.com/code/wtyangmath/kewangx-reward-noise 、https://www.kaggle.com/code/wtyangmath/kewangx-vr-hack</li>
+</ul></div><div class="post-copyright"><script type="text/javascript" src="/blog/js/copyright.js" successtext="复制成功!"></script><link rel="stylesheet" type="text/css" href="/blog/css/copyright.css"><!--pspan= __('copyright_title_prefix')
+= page.title--><p><span>文章作者：</span>wtyang</p><!--pspan= __('copyright_date_prefix')
+= page.date.format(config.date_format)--><!--pspan= __('copyright_update_prefix')
+= page.updated.format(config.date_format)--><p><span>原始链接：</span><a href="/blog/Others/Qwen38-EfficientThink-Retest/">https://antgwy.top/blog/Others/LLM-PostTraining-RL-Retest/</a><span class="copy-path"><i class="fa fa-clipboard" data-clipboard-text="https://antgwy.top/blog/Others/LLM-PostTraining-RL-Retest/"></i></span></p><p><span>版权声明：</span>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">知识共享署名-非商业性使用-禁止演绎 4.0 国际许可协议</a> 许可协议。转载请注明出处！</p></div><br><div class="tags"></div><div class="post-nav"><a class="next" href="/blog/Others/Qwen38-EfficientThink-Retest/">免费 GPU 复测 Qwen3.8-27B 无审查 EfficientThink 版：阶段 1 报告（预算封顶版）</a></div></div></div></div><div class="pure-u-1 pure-u-md-4-4"><div id="footer">Copyright © 2023 <a href="/blog/." rel="nofollow">antgwy</a>&nbsp;|&nbsp;<a href="http://www.beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">湘ICP备20012049号-1 </a>|&nbsp;
+<a href="/blog/atom.xml" target="_blank"><i class="fa fa-rss"></i>&nbsp;RSS Feed</a><div><link rel="stylesheet" type="text/css" href="/blog/css/badge.css"/><div class="github-badge"><a rel="nofollow" target="_blank" href="https://hexo.io"><span class="badge-subject">Powered by</span><span class="badge-value bg-blue">Hexo</span></a></div>
+<div class="github-badge"> <a rel="nofollow" target="_blank" href="https://github.com/tufu9441/maupassant-hexo"><span class="badge-subject">Theme</span><span class="badge-value bg-orange">maupassant</span></a></div>
+<div class="github-badge"> <a rel="nofollow" target="_blank" href="https://www.cnblogs.com/2inf/"><span class="badge-subject">cnblogs</span><span class="badge-value bg-blueviolet">2inf</span></a></div></div></div></div></div><div class="post-toc"><div class="post-toc-wrap"><div class="post-toc" id="toc"><div class="toc-title">文章目录</div><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1. 嵌套链条与最内层文章"><span class="toc-number">1.</span> <span class="toc-text">1. 嵌套链条与最内层文章</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2. 双模型分析（实际档位如实标注）"><span class="toc-number">2.</span> <span class="toc-text">2. 双模型分析（实际档位如实标注）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3. 实验协议（预注册）"><span class="toc-number">3.</span> <span class="toc-text">3. 实验协议（预注册）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4. 结果"><span class="toc-number">4.</span> <span class="toc-text">4. 结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5. 局限与未核实项"><span class="toc-number">5.</span> <span class="toc-text">5. 局限与未核实项</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6. 下一步"><span class="toc-number">6.</span> <span class="toc-text">6. 下一步</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#资料来源"><span class="toc-number">7.</span> <span class="toc-text">资料来源</span></a></li></ol></div></div><div class="post-toc-toggle-wrap open" id="right-toggle"><div class="post-toc-toggle-first post-toc-toggle"></div><div class="post-toc-toggle-second post-toc-toggle"></div><div class="post-toc-toggle-thrid post-toc-toggle"></div></div><script type="text/javascript" src="/blog/js/sidebar.js?v=0.0.0" async></script></div><a class="show" id="rocket" href="#top"></a><script type="text/javascript" src="/blog/js/totop.js?v=0.0.0" async></script><script type="text/javascript" src="//cdn.jsdelivr.net/gh/fancyapps/fancybox/dist/jquery.fancybox.min.js" async></script><script type="text/javascript" src="/blog/js/fancybox.js?v=0.0.0" async></script><link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/gh/fancyapps/fancybox/dist/jquery.fancybox.min.css"><script type="text/javascript" src="/blog/js/copycode.js" successtext="复制成功!"></script><link rel="stylesheet" type="text/css" href="/blog/css/copycode.css"><script type="text/x-mathjax-config">MathJax.Hub.Config({
+  tex2jax: {inlineMath: [['$','$'], ['\\(','\\)']], processClass: 'math', processEscapes: true },
+  TeX: {equationNumbers: { autoNumber: ['AMS'], useLabelIds: true }},
+  'HTML-CSS': { linebreaks: { automatic: true } },
+  SVG: { linebreaks: { automatic: true } }
+  });
+</script><!--script(type='text/javascript', src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.2/MathJax.js?config=TeX-AMS-MML_HTMLorMML', async)--><script type="text/javascript" src="https://cdn.jsdelivr.net/npm/mathjax@2.7.2/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async></script><script type="text/javascript" src="/blog/js/codeblock-resizer.js?v=0.0.0"></script><script type="text/javascript" src="/blog/js/smartresize.js?v=0.0.0"></script><script>hljs.initHighlightingOnLoad();</script></div><!--agw:foot--><nav class="agw agw-foot" aria-label="全站导航（页脚）"><a href="/">主页</a><a href="/blog/">博客</a><a href="/note/">笔记</a><a href="/wiki/">知识库</a></nav><!--/agw:foot--></body></html>
