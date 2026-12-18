@@ -22,7 +22,7 @@
     <id>https://antgwy.top/blog/Others/LLM-PostTraining-RL-Retest/</id>
     <published>2026-12-15T21:30:00.000Z</published>
     <updated>2026-12-15T21:30:00.000Z</updated>
-    <summary type="html"><![CDATA[复测 Shani Singh 后训练长文三条宣称：奖励噪声分差压缩 2.4-2.6 倍（INCONCLUSIVE）、CPU GRPO 机制 PASS、验证器漏洞校准门未过；GPT Plus 6 High 分析，Claude 登录失效缺失如实标注。]]></summary>
+    <summary type="html"><![CDATA[复测 Shani Singh 后训练长文三条宣称：奖励噪声分差压缩 2.4-2.6 倍（INCONCLUSIVE）、CPU GRPO 机制 PASS、验证器漏洞校准门未过；GPT Plus 6 High 与 Claude（Sonnet 5.5 High，2026-12-18 补问）双边分析，共识 GO 最小实验、NO-GO 照抄全套。]]></summary>
       <category term="Others" scheme="https://antgwy.top/blog/categories/Others/"/>
   </entry>
   
