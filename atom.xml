@@ -33,7 +33,7 @@
     <published>2026-12-02T05:20:36.000Z</published>
     <updated>2026-12-02T05:20:36.000Z</updated>
     
-    <summary type="html"><![CDATA[在 Kaggle 免费双 T4 上独立复测 Qwen3.8-27B 无审查 EfficientThink 版：GPQA 60.61%、MMLU 86.20%、LCB 57.00%（预算封顶版），含作者对照、功效限制与数据完整性披露。]]></summary>
+    <summary type="html"><![CDATA[在 Kaggle 免费双 T4 上独立复测 Qwen3.8-27B 无审查 EfficientThink 版：阶段1 GPQA 60.61%、MMLU 86.20%、LCB 57.00%（预算封顶版）；阶段2配对A/B token比0.986未达盈亏平衡、耗时反多13%；阶段3性能矩阵与拒答小测（2026-12-19补跑更新）。]]></summary>
     
       <category term="Others" scheme="https://antgwy.top/blog/categories/Others/"/>
     
